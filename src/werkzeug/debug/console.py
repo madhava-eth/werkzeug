@@ -35,16 +35,10 @@ class HTMLStringO:
         pass
 
     def readline(self) -> str:
-        if len(self._buffer) == 0:
-            return ""
-        ret = self._buffer[0]
-        del self._buffer[0]
-        return ret
+        pass
 
     def reset(self) -> str:
-        val = "".join(self._buffer)
-        del self._buffer[:]
-        return val
+        pass
 
     def _write(self, x: str) -> None:
         self._buffer.append(x)
@@ -53,7 +47,7 @@ class HTMLStringO:
         self._write(escape(x))
 
     def writelines(self, x: t.Iterable[str]) -> None:
-        self._write(escape("".join(x)))
+        pass
 
 
 class ThreadedStream:
@@ -61,32 +55,15 @@ class ThreadedStream:
 
     @staticmethod
     def push() -> None:
-        if not isinstance(sys.stdout, ThreadedStream):
-            sys.stdout = t.cast(t.TextIO, ThreadedStream())
-
-        _stream.set(HTMLStringO())
+        pass
 
     @staticmethod
     def fetch() -> str:
-        try:
-            stream = _stream.get()
-        except LookupError:
-            return ""
-
-        return stream.reset()
+        pass
 
     @staticmethod
     def displayhook(obj: object) -> None:
-        try:
-            stream = _stream.get()
-        except LookupError:
-            return _displayhook(obj)  # type: ignore
-
-        # stream._write bypasses escaping as debug_repr is
-        # already generating HTML for us.
-        if obj is not None:
-            _ipy.get().locals["_"] = obj
-            stream._write(debug_repr(obj))
+        pass
 
     def __setattr__(self, name: str, value: t.Any) -> None:
         raise AttributeError(f"read only attribute {name}")
@@ -123,10 +100,7 @@ class _ConsoleLoader:
                 self._storage[id(var)] = source
 
     def get_source_by_code(self, code: CodeType) -> str | None:
-        try:
-            return self._storage[id(code)]
-        except KeyError:
-            return None
+        pass
 
 
 class _InteractiveConsole(code.InteractiveInterpreter):
@@ -157,40 +131,16 @@ class _InteractiveConsole(code.InteractiveInterpreter):
         self.buffer: list[str] = []
 
     def runsource(self, source: str, **kwargs: t.Any) -> str:  # type: ignore
-        source = f"{source.rstrip()}\n"
-        ThreadedStream.push()
-        prompt = "... " if self.more else ">>> "
-        try:
-            source_to_eval = "".join(self.buffer + [source])
-            if super().runsource(source_to_eval, "<debugger>", "single"):
-                self.more = True
-                self.buffer.append(source)
-            else:
-                self.more = False
-                del self.buffer[:]
-        finally:
-            output = ThreadedStream.fetch()
-        return f"{prompt}{escape(source)}{output}"
+        pass
 
     def runcode(self, code: CodeType) -> None:
-        try:
-            exec(code, self.locals)
-        except Exception:
-            self.showtraceback()
+        pass
 
     def showtraceback(self) -> None:
-        from .tbtools import DebugTraceback
-
-        exc = t.cast(BaseException, sys.exc_info()[1])
-        te = DebugTraceback(exc, skip=1)
-        sys.stdout._write(te.render_traceback_html())  # type: ignore
+        pass
 
     def showsyntaxerror(self, filename: str | None = None) -> None:
-        from .tbtools import DebugTraceback
-
-        exc = t.cast(BaseException, sys.exc_info()[1])
-        te = DebugTraceback(exc, skip=4)
-        sys.stdout._write(te.render_traceback_html())  # type: ignore
+        pass
 
     def write(self, data: str) -> None:
         sys.stdout.write(data)
@@ -211,9 +161,4 @@ class Console:
         self._ipy = _InteractiveConsole(globals, locals)
 
     def eval(self, code: str) -> str:
-        _ipy.set(self._ipy)
-        old_sys_stdout = sys.stdout
-        try:
-            return self._ipy.runsource(code)
-        finally:
-            sys.stdout = old_sys_stdout
+        pass

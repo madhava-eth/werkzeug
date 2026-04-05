@@ -27,58 +27,11 @@ _windows_device_files = {
 
 def gen_salt(length: int) -> str:
     """Generate a random string of SALT_CHARS with specified ``length``."""
-    if length <= 0:
-        raise ValueError("Salt length must be at least 1.")
-
-    return "".join(secrets.choice(SALT_CHARS) for _ in range(length))
+    pass
 
 
 def _hash_internal(method: str, salt: str, password: str) -> tuple[str, str]:
-    method, *args = method.split(":")
-    salt_bytes = salt.encode()
-    password_bytes = password.encode()
-
-    if method == "scrypt":
-        if not args:
-            n = 2**15
-            r = 8
-            p = 1
-        else:
-            try:
-                n, r, p = map(int, args)
-            except ValueError:
-                raise ValueError("'scrypt' takes 3 arguments.") from None
-
-        maxmem = 132 * n * r * p  # ideally 128, but some extra seems needed
-        return (
-            hashlib.scrypt(
-                password_bytes, salt=salt_bytes, n=n, r=r, p=p, maxmem=maxmem
-            ).hex(),
-            f"scrypt:{n}:{r}:{p}",
-        )
-    elif method == "pbkdf2":
-        len_args = len(args)
-
-        if len_args == 0:
-            hash_name = "sha256"
-            iterations = DEFAULT_PBKDF2_ITERATIONS
-        elif len_args == 1:
-            hash_name = args[0]
-            iterations = DEFAULT_PBKDF2_ITERATIONS
-        elif len_args == 2:
-            hash_name = args[0]
-            iterations = int(args[1])
-        else:
-            raise ValueError("'pbkdf2' takes 2 arguments.")
-
-        return (
-            hashlib.pbkdf2_hmac(
-                hash_name, password_bytes, salt_bytes, iterations
-            ).hex(),
-            f"pbkdf2:{hash_name}:{iterations}",
-        )
-    else:
-        raise ValueError(f"Invalid hash method '{method}'.")
+    pass
 
 
 def generate_password_hash(
@@ -115,9 +68,7 @@ def generate_password_hash(
     .. versionchanged:: 2.3
         The default iterations for pbkdf2 was increased to 600,000.
     """
-    salt = gen_salt(salt_length)
-    h, actual_method = _hash_internal(method, salt, password)
-    return f"{actual_method}${salt}${h}"
+    pass
 
 
 def check_password_hash(pwhash: str, password: str) -> bool:
@@ -134,12 +85,7 @@ def check_password_hash(pwhash: str, password: str) -> bool:
     .. versionchanged:: 3.0
         All plain hashes are no longer supported.
     """
-    try:
-        method, salt, hashval = pwhash.split("$", 2)
-    except ValueError:
-        return False
-
-    return hmac.compare_digest(_hash_internal(method, salt, password)[0], hashval)
+    pass
 
 
 def safe_join(directory: str, *untrusted: str) -> str | None:
@@ -166,36 +112,4 @@ def safe_join(directory: str, *untrusted: str) -> str | None:
     .. versionchanged:: 3.1.4
         Special device names are not allowed on Windows.
     """
-    if not directory:
-        # Ensure we end up with ./path if directory="" is given,
-        # otherwise the first untrusted part could become trusted.
-        directory = "."
-
-    parts = [directory]
-
-    for part in untrusted:
-        if not part:
-            continue
-
-        part = posixpath.normpath(part)
-
-        if (
-            os.path.isabs(part)
-            # ntpath.isabs doesn't catch this
-            or part.startswith("/")
-            or part == ".."
-            or part.startswith("../")
-            or any(sep in part for sep in _os_alt_seps)
-            or (
-                os.name == "nt"
-                and any(
-                    p.partition(".")[0].strip().upper() in _windows_device_files
-                    for p in part.split("/")
-                )
-            )
-        ):
-            return None
-
-        parts.append(part)
-
-    return posixpath.join(*parts)
+    pass

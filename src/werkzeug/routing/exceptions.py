@@ -66,7 +66,7 @@ class RequestRedirect(HTTPException, RoutingException):
         environ: WSGIEnvironment | Request | None = None,
         scope: dict[str, t.Any] | None = None,
     ) -> Response:
-        return redirect(self.new_url, self.code)
+        pass
 
 
 class RequestPath(RoutingException):
@@ -108,28 +108,10 @@ class BuildError(RoutingException, LookupError):
 
     @cached_property
     def suggested(self) -> Rule | None:
-        return self.closest_rule(self.adapter)
+        pass
 
     def closest_rule(self, adapter: MapAdapter | None) -> Rule | None:
-        def _score_rule(rule: Rule) -> float:
-            return sum(
-                [
-                    0.98
-                    * difflib.SequenceMatcher(
-                        # endpoints can be any type, compare as strings
-                        None,
-                        str(rule.endpoint),
-                        str(self.endpoint),
-                    ).ratio(),
-                    0.01 * bool(set(self.values or ()).issubset(rule.arguments)),
-                    0.01 * bool(rule.methods and self.method in rule.methods),
-                ]
-            )
-
-        if adapter and adapter.map._rules:
-            return max(adapter.map._rules, key=_score_rule)
-
-        return None
+        pass
 
     def __str__(self) -> str:
         message = [f"Could not build url for endpoint {self.endpoint!r}"]

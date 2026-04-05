@@ -481,44 +481,7 @@ def parse_dict_header(value: str) -> dict[str, str | None]:
     .. versionchanged:: 0.9
        The ``cls`` argument was added.
     """
-    result: dict[str, str | None] = {}
-
-    for item in parse_list_header(value):
-        key, has_value, value = item.partition("=")
-        key = key.strip()
-
-        if not key:
-            # =value is not valid
-            continue
-
-        if not has_value:
-            result[key] = None
-            continue
-
-        value = value.strip()
-        encoding: str | None = None
-
-        if key[-1] == "*":
-            # key*=charset''value becomes key=value, where value is percent encoded
-            # adapted from parse_options_header, without the continuation handling
-            key = key[:-1]
-            match = _charset_value_re.match(value)
-
-            if match:
-                # If there is a charset marker in the value, split it off.
-                encoding, value = match.groups()
-                encoding = encoding.lower()
-
-            # A safe list of encodings. Modern clients should only send ASCII or UTF-8.
-            # This list will not be extended further. An invalid encoding will leave the
-            # value quoted.
-            if encoding in {"ascii", "us-ascii", "utf-8", "iso-8859-1"}:
-                # invalid bytes are replaced during unquoting
-                value = unquote(value, encoding=encoding)
-
-        result[key] = unquote_header_value(value)
-
-    return result
+    pass
 
 
 # https://httpwg.org/specs/rfc9110.html#parameter
@@ -721,40 +684,7 @@ def parse_accept_header(
     .. versionchanged:: 2.3
         Parse according to RFC 9110. Items with invalid ``q`` values are skipped.
     """
-    if cls is None:
-        cls = t.cast(type[_TAnyAccept], ds.Accept)
-
-    if not value:
-        return cls(None)
-
-    result = []
-
-    for item in parse_list_header(value):
-        item, options = parse_options_header(item)
-
-        if "q" in options:
-            # pop q, remaining options are reconstructed
-            q_str = options.pop("q").strip()
-
-            if _q_value_re.fullmatch(q_str) is None:
-                # ignore an invalid q
-                continue
-
-            q = float(q_str)
-
-            if q < 0 or q > 1:
-                # ignore an invalid q
-                continue
-        else:
-            q = 1
-
-        if options:
-            # reconstruct the media type with any options
-            item = dump_options_header(item, options)
-
-        result.append((item, q))
-
-    return cls(result)
+    pass
 
 
 _TAnyCC = t.TypeVar("_TAnyCC", bound="ds.cache_control._CacheControl")
@@ -796,13 +726,7 @@ def parse_cache_control_header(
                 :class:`~werkzeug.datastructures.RequestCacheControl` is used.
     :return: a `cls` object.
     """
-    if cls is None:
-        cls = t.cast("type[_TAnyCC]", ds.RequestCacheControl)
-
-    if not value:
-        return cls((), on_update)
-
-    return cls(parse_dict_header(value), on_update)
+    pass
 
 
 _TAnyCSP = t.TypeVar("_TAnyCSP", bound="ds.ContentSecurityPolicy")
@@ -840,23 +764,7 @@ def parse_csp_header(
                 :class:`~werkzeug.datastructures.ContentSecurityPolicy` is used.
     :return: a `cls` object.
     """
-    if cls is None:
-        cls = t.cast("type[_TAnyCSP]", ds.ContentSecurityPolicy)
-
-    if value is None:
-        return cls((), on_update)
-
-    items = []
-
-    for policy in value.split(";"):
-        policy = policy.strip()
-
-        # Ignore badly formatted policies (no space)
-        if " " in policy:
-            directive, value = policy.strip().split(" ", 1)
-            items.append((directive.strip(), value.strip()))
-
-    return cls(items, on_update)
+    pass
 
 
 def parse_set_header(
@@ -901,13 +809,7 @@ def parse_if_range_header(value: str | None) -> ds.IfRange:
 
     .. versionadded:: 0.7
     """
-    if not value:
-        return ds.IfRange()
-    date = parse_date(value)
-    if date is not None:
-        return ds.IfRange(date=date)
-    # drop weakness information
-    return ds.IfRange(unquote_etag(value)[0])
+    pass
 
 
 def parse_range_header(
@@ -920,53 +822,7 @@ def parse_range_header(
 
     .. versionadded:: 0.7
     """
-    if not value or "=" not in value:
-        return None
-
-    ranges = []
-    last_end = 0
-    units, rng = value.split("=", 1)
-    units = units.strip().lower()
-
-    for item in rng.split(","):
-        item = item.strip()
-        if "-" not in item:
-            return None
-        if item.startswith("-"):
-            if last_end < 0:
-                return None
-            try:
-                begin = _plain_int(item)
-            except ValueError:
-                return None
-            end = None
-            last_end = -1
-        elif "-" in item:
-            begin_str, end_str = item.split("-", 1)
-            begin_str = begin_str.strip()
-            end_str = end_str.strip()
-
-            try:
-                begin = _plain_int(begin_str)
-            except ValueError:
-                return None
-
-            if begin < last_end or last_end < 0:
-                return None
-            if end_str:
-                try:
-                    end = _plain_int(end_str) + 1
-                except ValueError:
-                    return None
-
-                if begin >= end:
-                    return None
-            else:
-                end = None
-            last_end = end if end is not None else -1
-        ranges.append((begin, end))
-
-    return ds.Range(units, ranges)
+    pass
 
 
 def parse_content_range_header(
@@ -984,43 +840,7 @@ def parse_content_range_header(
                       on the :class:`~werkzeug.datastructures.ContentRange`
                       object is changed.
     """
-    if value is None:
-        return None
-    try:
-        units, rangedef = (value or "").strip().split(None, 1)
-    except ValueError:
-        return None
-
-    if "/" not in rangedef:
-        return None
-    rng, length_str = rangedef.split("/", 1)
-    if length_str == "*":
-        length = None
-    else:
-        try:
-            length = _plain_int(length_str)
-        except ValueError:
-            return None
-
-    if rng == "*":
-        if not is_byte_range_valid(None, None, length):
-            return None
-
-        return ds.ContentRange(units, None, None, length, on_update=on_update)
-    elif "-" not in rng:
-        return None
-
-    start_str, stop_str = rng.split("-", 1)
-    try:
-        start = _plain_int(start_str)
-        stop = _plain_int(stop_str) + 1
-    except ValueError:
-        return None
-
-    if is_byte_range_valid(start, stop, length):
-        return ds.ContentRange(units, start, stop, length, on_update=on_update)
-
-    return None
+    pass
 
 
 def quote_etag(etag: str, weak: bool = False) -> str:
@@ -1054,16 +874,7 @@ def unquote_etag(
     :param etag: the etag identifier to unquote.
     :return: a ``(etag, weak)`` tuple.
     """
-    if not etag:
-        return None, None
-    etag = etag.strip()
-    weak = False
-    if etag.startswith(("W/", "w/")):
-        weak = True
-        etag = etag[2:]
-    if etag[:1] == etag[-1:] == '"':
-        etag = etag[1:-1]
-    return etag, weak
+    pass
 
 
 def parse_etags(value: str | None) -> ds.ETags:
@@ -1072,27 +883,7 @@ def parse_etags(value: str | None) -> ds.ETags:
     :param value: the tag header to parse
     :return: an :class:`~werkzeug.datastructures.ETags` object.
     """
-    if not value:
-        return ds.ETags()
-    strong = []
-    weak = []
-    end = len(value)
-    pos = 0
-    while pos < end:
-        match = _etag_re.match(value, pos)
-        if match is None:
-            break
-        is_weak, quoted, raw = match.groups()
-        if raw == "*":
-            return ds.ETags(star_tag=True)
-        elif quoted:
-            raw = quoted
-        if is_weak:
-            weak.append(raw)
-        else:
-            strong.append(raw)
-        pos = match.end()
-    return ds.ETags(strong, weak)
+    pass
 
 
 def generate_etag(data: bytes) -> str:
@@ -1101,7 +892,7 @@ def generate_etag(data: bytes) -> str:
     .. versionchanged:: 2.0
         Use SHA-1. MD5 may not be available in some environments.
     """
-    return sha1(data).hexdigest()
+    pass
 
 
 def parse_date(value: str | None) -> datetime | None:
@@ -1173,18 +964,7 @@ def parse_age(value: str | None = None) -> timedelta | None:
     :param value: a string consisting of an integer represented in base-10
     :return: a :class:`datetime.timedelta` object or `None`.
     """
-    if not value:
-        return None
-    try:
-        seconds = int(value)
-    except ValueError:
-        return None
-    if seconds < 0:
-        return None
-    try:
-        return timedelta(seconds=seconds)
-    except OverflowError:
-        return None
+    pass
 
 
 def dump_age(age: timedelta | int | None = None) -> str | None:
@@ -1194,17 +974,7 @@ def dump_age(age: timedelta | int | None = None) -> str | None:
                 a :class:`datetime.timedelta` object, or,
                 if the age is unknown, `None` (default).
     """
-    if age is None:
-        return None
-    if isinstance(age, timedelta):
-        age = int(age.total_seconds())
-    else:
-        age = int(age)
-
-    if age < 0:
-        raise ValueError("age cannot be negative")
-
-    return str(age)
+    pass
 
 
 def is_resource_modified(
@@ -1232,17 +1002,7 @@ def is_resource_modified(
     .. versionchanged:: 1.0.0
         The check is run for methods other than ``GET`` and ``HEAD``.
     """
-    return _sansio_http.is_resource_modified(
-        http_range=environ.get("HTTP_RANGE"),
-        http_if_range=environ.get("HTTP_IF_RANGE"),
-        http_if_modified_since=environ.get("HTTP_IF_MODIFIED_SINCE"),
-        http_if_none_match=environ.get("HTTP_IF_NONE_MATCH"),
-        http_if_match=environ.get("HTTP_IF_MATCH"),
-        etag=etag,
-        data=data,
-        last_modified=last_modified,
-        ignore_if_range=ignore_if_range,
-    )
+    pass
 
 
 def remove_entity_headers(
@@ -1261,12 +1021,7 @@ def remove_entity_headers(
     :param allowed: a list of headers that should still be allowed even though
                     they are entity headers.
     """
-    allowed = {x.lower() for x in allowed}
-    headers[:] = [
-        (key, value)
-        for key, value in headers
-        if not is_entity_header(key) or key.lower() in allowed
-    ]
+    pass
 
 
 def remove_hop_by_hop_headers(headers: ds.Headers | list[tuple[str, str]]) -> None:
@@ -1277,9 +1032,7 @@ def remove_hop_by_hop_headers(headers: ds.Headers | list[tuple[str, str]]) -> No
 
     :param headers: a list or :class:`Headers` object.
     """
-    headers[:] = [
-        (key, value) for key, value in headers if not is_hop_by_hop_header(key)
-    ]
+    pass
 
 
 def is_entity_header(header: str) -> bool:
@@ -1301,7 +1054,7 @@ def is_hop_by_hop_header(header: str) -> bool:
     :param header: the header to test.
     :return: `True` if it's an HTTP/1.1 "Hop-by-Hop" header, `False` otherwise.
     """
-    return header.lower() in _hop_by_hop_headers
+    pass
 
 
 def parse_cookie(
@@ -1426,83 +1179,7 @@ def dump_cookie(
     .. versionchanged:: 1.0.0
         The string ``'None'`` is accepted for ``samesite``.
     """
-    if path is not None:
-        # safe = https://url.spec.whatwg.org/#url-path-segment-string
-        # as well as percent for things that are already quoted
-        # excluding semicolon since it's part of the header syntax
-        path = quote(path, safe="%!$&'()*+,/:=@")
-
-    if domain:
-        domain = domain.partition(":")[0].lstrip(".").encode("idna").decode("ascii")
-
-    if isinstance(max_age, timedelta):
-        max_age = int(max_age.total_seconds())
-
-    if expires is not None:
-        if not isinstance(expires, str):
-            expires = http_date(expires)
-    elif max_age is not None and sync_expires:
-        expires = http_date(datetime.now(tz=timezone.utc).timestamp() + max_age)
-
-    if samesite is not None:
-        samesite = samesite.title()
-
-        if samesite not in {"Strict", "Lax", "None"}:
-            raise ValueError("SameSite must be 'Strict', 'Lax', or 'None'.")
-
-    if partitioned:
-        secure = True
-
-    # Quote value if it contains characters not allowed by RFC 6265. Slash-escape with
-    # three octal digits, which matches http.cookies, although the RFC suggests base64.
-    if not _cookie_no_quote_re.fullmatch(value):
-        # Work with bytes here, since a UTF-8 character could be multiple bytes.
-        value = _cookie_slash_re.sub(
-            lambda m: _cookie_slash_map[m.group()], value.encode()
-        ).decode("ascii")
-        value = f'"{value}"'
-
-    # Send a non-ASCII key as mojibake. Everything else should already be ASCII.
-    # TODO Remove encoding dance, it seems like clients accept UTF-8 keys
-    buf = [f"{key.encode().decode('latin1')}={value}"]
-
-    for k, v in (
-        ("Domain", domain),
-        ("Expires", expires),
-        ("Max-Age", max_age),
-        ("Secure", secure),
-        ("HttpOnly", httponly),
-        ("Path", path),
-        ("SameSite", samesite),
-        ("Partitioned", partitioned),
-    ):
-        if v is None or v is False:
-            continue
-
-        if v is True:
-            buf.append(k)
-            continue
-
-        buf.append(f"{k}={v}")
-
-    rv = "; ".join(buf)
-
-    # Warn if the final value of the cookie is larger than the limit. If the cookie is
-    # too large, then it may be silently ignored by the browser, which can be quite hard
-    # to debug.
-    cookie_size = len(rv)
-
-    if max_size and cookie_size > max_size:
-        value_size = len(value)
-        warnings.warn(
-            f"The '{key}' cookie is too large: the value was {value_size} bytes but the"
-            f" header required {cookie_size - value_size} extra bytes. The final size"
-            f" was {cookie_size} bytes but the limit is {max_size} bytes. Browsers may"
-            " silently ignore cookies larger than this.",
-            stacklevel=2,
-        )
-
-    return rv
+    pass
 
 
 def is_byte_range_valid(

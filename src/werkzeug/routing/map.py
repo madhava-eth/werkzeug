@@ -135,11 +135,11 @@ class Map:
 
     @property
     def merge_slashes(self) -> bool:
-        return self._matcher.merge_slashes
+        pass
 
     @merge_slashes.setter
     def merge_slashes(self, value: bool) -> None:
-        self._matcher.merge_slashes = value
+        pass
 
     def is_endpoint_expecting(self, endpoint: t.Any, *arguments: str) -> bool:
         """Iterate over all rules and check if the endpoint expects
@@ -154,16 +154,11 @@ class Map:
                           as positional arguments.  Each one of them is
                           checked.
         """
-        self.update()
-        arguments_set = set(arguments)
-        for rule in self._rules_by_endpoint[endpoint]:
-            if arguments_set.issubset(rule.arguments):
-                return True
-        return False
+        pass
 
     @property
     def _rules(self) -> list[Rule]:
-        return [rule for rules in self._rules_by_endpoint.values() for rule in rules]
+        pass
 
     def iter_rules(self, endpoint: t.Any | None = None) -> t.Iterator[Rule]:
         """Iterate over all rules or the rules of an endpoint.
@@ -172,10 +167,7 @@ class Map:
                          are returned.
         :return: an iterator
         """
-        self.update()
-        if endpoint is not None:
-            return iter(self._rules_by_endpoint[endpoint])
-        return iter(self._rules)
+        pass
 
     def add(self, rulefactory: RuleFactory) -> None:
         """Add a new rule or factory to the map and bind it.  Requires that the
@@ -326,64 +318,7 @@ class Map:
         .. versionchanged:: 0.5
             Removed the ``calculate_subdomain`` parameter which was not used.
         """
-        if isinstance(environ, Request):
-            # accessing request.host triggers trusted_hosts validation
-            wsgi_server_name = environ.host.lower()
-            env = environ.environ
-        else:
-            wsgi_server_name = get_host(environ).lower()
-            env = environ
-
-        scheme = env["wsgi.url_scheme"]
-        upgrade = any(
-            v.strip() == "upgrade"
-            for v in env.get("HTTP_CONNECTION", "").lower().split(",")
-        )
-
-        if upgrade and env.get("HTTP_UPGRADE", "").lower() == "websocket":
-            scheme = "wss" if scheme == "https" else "ws"
-
-        if server_name is None or self.host_matching:
-            server_name = wsgi_server_name
-        else:
-            server_name = server_name.lower()
-
-            # strip standard port to match get_host()
-            if scheme in {"http", "ws"} and server_name.endswith(":80"):
-                server_name = server_name[:-3]
-            elif scheme in {"https", "wss"} and server_name.endswith(":443"):
-                server_name = server_name[:-4]
-
-        if subdomain is None and self.subdomain_matching:
-            cur_server_name = wsgi_server_name.split(".")
-            real_server_name = server_name.split(".")
-            offset = -len(real_server_name)
-
-            if cur_server_name[offset:] != real_server_name:
-                # Host does not have server_name as a suffix. This can happen if
-                # the server was accessed by IP, or other names point to it in
-                # DNS. bind will use default_subdomain.
-                warnings.warn(
-                    "Couldn't determine current subdomain, but subdomain"
-                    " matching is enabled. Using configured default"
-                    f" {self.default_subdomain!r}.\n"
-                    f"Current server name {wsgi_server_name!r} isn't under"
-                    f" configured server name {server_name!r}.",
-                    stacklevel=2,
-                )
-            else:
-                # Remove server_name as a suffix from Host to get the subdomain.
-                subdomain = ".".join(cur_server_name[:offset])
-
-        return self.bind(
-            url_scheme=scheme,
-            subdomain=subdomain,
-            server_name=server_name,
-            default_method=env["REQUEST_METHOD"],
-            script_name=_get_wsgi_string(env, "SCRIPT_NAME"),
-            path_info=_get_wsgi_string(env, "PATH_INFO"),
-            query_args=_get_wsgi_string(env, "QUERY_STRING"),
-        )
+        pass
 
     def update(self) -> None:
         """Called before matching and building to keep the compiled rules
@@ -407,12 +342,7 @@ class Map:
 
 
 def _get_wsgi_string(env: WSGIEnvironment, name: str) -> str | None:
-    val = env.get(name)
-
-    if val is not None:
-        return _wsgi_decoding_dance(val)
-
-    return None
+    pass
 
 
 class MapAdapter:
@@ -494,16 +424,7 @@ class MapAdapter:
         :param catch_http_exceptions: set to `True` to catch any of the
                                       werkzeug :class:`HTTPException`\\s.
         """
-        try:
-            try:
-                endpoint, args = self.match(path_info, method)
-            except RequestRedirect as e:
-                return e
-            return view_func(endpoint, args)
-        except HTTPException as e:
-            if catch_http_exceptions:
-                return e
-            raise
+        pass
 
     @t.overload
     def match(
@@ -680,8 +601,7 @@ class MapAdapter:
                 if isinstance(rule.redirect_to, str):
 
                     def _handle_match(match: t.Match[str]) -> str:
-                        value = rv[match.group(1)]
-                        return rule._converters[match.group(1)].to_url(value)
+                        pass
 
                     redirect_url = _simple_rule_re.sub(_handle_match, rule.redirect_to)
                 else:
@@ -713,26 +633,14 @@ class MapAdapter:
         :param method: the HTTP method used for matching.  Overrides the
                        method specified on binding.
         """
-        try:
-            self.match(path_info, method)
-        except RequestRedirect:
-            pass
-        except HTTPException:
-            return False
-        return True
+        pass
 
     def allowed_methods(self, path_info: str | None = None) -> t.Iterable[str]:
         """Returns the valid methods that match for a given path.
 
         .. versionadded:: 0.7
         """
-        try:
-            self.match(path_info, method="--")
-        except MethodNotAllowed as e:
-            return e.valid_methods  # type: ignore
-        except HTTPException:
-            pass
-        return []
+        pass
 
     def get_host(self, domain_part: str | None) -> str:
         """Figures out the full host name for the given domain part.  The

@@ -37,19 +37,14 @@ OBJECT_DUMP_HTML = """\
 
 def debug_repr(obj: object) -> str:
     """Creates a debug repr of an object as HTML string."""
-    return DebugReprGenerator().repr(obj)
+    pass
 
 
 def dump(obj: object = missing) -> None:
     """Print the object details to stdout._write (for the interactive
     console of the web debugger.
     """
-    gen = DebugReprGenerator()
-    if obj is missing:
-        rv = gen.dump_locals(sys._getframe(1).f_locals)
-    else:
-        rv = gen.dump_object(obj)
-    sys.stdout._write(rv)  # type: ignore
+    pass
 
 
 class _Helper:
@@ -98,21 +93,7 @@ def _sequence_repr_maker(
     left: str, right: str, base: type, limit: int = 8
 ) -> t.Callable[[DebugReprGenerator, t.Iterable[t.Any], bool], str]:
     def proxy(self: DebugReprGenerator, obj: t.Iterable[t.Any], recursive: bool) -> str:
-        if recursive:
-            return _add_subclass_info(f"{left}...{right}", obj, base)
-        buf = [left]
-        have_extended_section = False
-        for idx, item in enumerate(obj):
-            if idx:
-                buf.append(", ")
-            if idx == limit:
-                buf.append('<span class="extended">')
-                have_extended_section = True
-            buf.append(self.repr(item))
-        if have_extended_section:
-            buf.append("</span>")
-        buf.append(right)
-        return _add_subclass_info("".join(buf), obj, base)
+        pass
 
     return proxy
 
@@ -225,58 +206,15 @@ class DebugReprGenerator:
         )
 
     def repr(self, obj: object) -> str:
-        recursive = False
-        for item in self._stack:
-            if item is obj:
-                recursive = True
-                break
-        self._stack.append(obj)
-        try:
-            try:
-                return self.dispatch_repr(obj, recursive)
-            except Exception:
-                return self.fallback_repr()
-        finally:
-            self._stack.pop()
+        pass
 
     def dump_object(self, obj: object) -> str:
-        repr = None
-        items: list[tuple[str, str]] | None = None
-
-        if isinstance(obj, dict):
-            title = "Contents of"
-            items = []
-            for key, value in obj.items():
-                if not isinstance(key, str):
-                    items = None
-                    break
-                items.append((key, self.repr(value)))
-        if items is None:
-            items = []
-            repr = self.repr(obj)
-            for key in dir(obj):
-                try:
-                    items.append((key, self.repr(getattr(obj, key))))
-                except Exception:
-                    pass
-            title = "Details for"
-        title += f" {object.__repr__(obj)[1:-1]}"
-        return self.render_object_dump(items, title, repr)
+        pass
 
     def dump_locals(self, d: dict[str, t.Any]) -> str:
-        items = [(key, self.repr(value)) for key, value in d.items()]
-        return self.render_object_dump(items, "Local variables in frame")
+        pass
 
     def render_object_dump(
         self, items: list[tuple[str, str]], title: str, repr: str | None = None
     ) -> str:
-        html_items = []
-        for key, value in items:
-            html_items.append(f"<tr><th>{escape(key)}<td><pre class=repr>{value}</pre>")
-        if not html_items:
-            html_items.append("<tr><td><em>Nothing</em>")
-        return OBJECT_DUMP_HTML % {
-            "title": escape(title),
-            "repr": f"<pre class=repr>{repr if repr else ''}</pre>",
-            "items": "\n".join(html_items),
-        }
+        pass

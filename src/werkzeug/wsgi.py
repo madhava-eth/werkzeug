@@ -25,7 +25,7 @@ def responder(f: t.Callable[..., WSGIApplication]) -> WSGIApplication:
         def application(environ, start_response):
             return Response('Hello World!')
     """
-    return update_wrapper(lambda *a: f(*a)(*a[-2:]), f)
+    pass
 
 
 def get_current_url(
@@ -134,10 +134,7 @@ def get_content_length(environ: WSGIEnvironment) -> int | None:
 
     .. versionadded:: 0.9
     """
-    return _sansio_utils.get_content_length(
-        http_content_length=environ.get("CONTENT_LENGTH"),
-        http_transfer_encoding=environ.get("HTTP_TRANSFER_ENCODING"),
-    )
+    pass
 
 
 def get_input_stream(
@@ -179,33 +176,7 @@ def get_input_stream(
 
     .. versionadded:: 0.9
     """
-    stream = t.cast(t.IO[bytes], environ["wsgi.input"])
-    content_length = get_content_length(environ)
-
-    if content_length is not None and max_content_length is not None:
-        if content_length > max_content_length:
-            raise RequestEntityTooLarge()
-
-    # A WSGI server can set this to indicate that it terminates the input stream. In
-    # that case the stream is safe without wrapping, or can enforce a max length.
-    if "wsgi.input_terminated" in environ:
-        if max_content_length is not None:
-            # If this is moved above, it can cause the stream to hang if a read attempt
-            # is made when the client sends no data. For example, the development server
-            # does not handle buffering except for chunked encoding.
-            return t.cast(
-                t.IO[bytes], LimitedStream(stream, max_content_length, is_max=True)
-            )
-
-        return stream
-
-    # No limit given, return an empty stream unless the user explicitly allows the
-    # potentially infinite stream. An infinite stream is dangerous if it's not expected,
-    # as it can tie up a worker indefinitely.
-    if content_length is None:
-        return io.BytesIO() if safe_fallback else stream
-
-    return t.cast(t.IO[bytes], LimitedStream(stream, content_length))
+    pass
 
 
 def get_path_info(environ: WSGIEnvironment) -> str:
@@ -218,8 +189,7 @@ def get_path_info(environ: WSGIEnvironment) -> str:
 
     .. versionadded:: 0.9
     """
-    path: bytes = environ.get("PATH_INFO", "").encode("latin1")
-    return path.decode(errors="replace")
+    pass
 
 
 class ClosingIterator:
@@ -292,9 +262,7 @@ def wrap_file(
     :param file: a :class:`file`-like object with a :meth:`~file.read` method.
     :param buffer_size: number of bytes for one iteration.
     """
-    return environ.get("wsgi.file_wrapper", FileWrapper)(  # type: ignore
-        file, buffer_size
-    )
+    pass
 
 
 class FileWrapper:
@@ -324,11 +292,7 @@ class FileWrapper:
             self.file.close()
 
     def seekable(self) -> bool:
-        if hasattr(self.file, "seekable"):
-            return self.file.seekable()
-        if hasattr(self.file, "seek"):
-            return True
-        return False
+        pass
 
     def seek(self, *args: t.Any) -> None:
         if hasattr(self.file, "seek"):
@@ -388,41 +352,13 @@ class _RangeWrapper:
         return self
 
     def _next_chunk(self) -> bytes:
-        try:
-            chunk = next(self.iterable)
-            self.read_length += len(chunk)
-            return chunk
-        except StopIteration:
-            self.end_reached = True
-            raise
+        pass
 
     def _first_iteration(self) -> tuple[bytes | None, int]:
-        chunk = None
-        if self.seekable:
-            self.iterable.seek(self.start_byte)  # type: ignore
-            self.read_length = self.iterable.tell()  # type: ignore
-            contextual_read_length = self.read_length
-        else:
-            while self.read_length <= self.start_byte:
-                chunk = self._next_chunk()
-            if chunk is not None:
-                chunk = chunk[self.start_byte - self.read_length :]
-            contextual_read_length = self.start_byte
-        return chunk, contextual_read_length
+        pass
 
     def _next(self) -> bytes:
-        if self.end_reached:
-            raise StopIteration()
-        chunk = None
-        contextual_read_length = self.read_length
-        if self.read_length == 0:
-            chunk, contextual_read_length = self._first_iteration()
-        if chunk is None:
-            chunk = self._next_chunk()
-        if self.end_byte is not None and self.read_length >= self.end_byte:
-            self.end_reached = True
-            return chunk[: self.end_byte - contextual_read_length]
-        return chunk
+        pass
 
     def __next__(self) -> bytes:
         chunk = self._next()
@@ -477,7 +413,7 @@ class LimitedStream(io.RawIOBase):
     @property
     def is_exhausted(self) -> bool:
         """Whether the current stream position has reached the limit."""
-        return self._pos >= self.limit
+        pass
 
     def on_exhausted(self) -> None:
         """Called when attempting to read after the limit has been reached.
@@ -491,8 +427,7 @@ class LimitedStream(io.RawIOBase):
         .. versionchanged:: 2.3
             Any return value is ignored.
         """
-        if self._limit_is_max:
-            raise RequestEntityTooLarge()
+        pass
 
     def on_disconnect(self, error: Exception | None = None) -> None:
         """Called when an attempted read receives zero bytes before the limit was
@@ -509,8 +444,7 @@ class LimitedStream(io.RawIOBase):
         .. versionchanged:: 2.3
             Any return value is ignored.
         """
-        if not self._limit_is_max or error is not None:
-            raise ClientDisconnected()
+        pass
 
         # If the limit is a maximum, then we may have read zero bytes because the
         # streaming body is complete. There's no way to distinguish that from the
@@ -526,77 +460,13 @@ class LimitedStream(io.RawIOBase):
         .. versionchanged:: 2.2.3
             Handle case where wrapped stream returns fewer bytes than requested.
         """
-        if not self.is_exhausted:
-            return self.readall()
-
-        return b""
+        pass
 
     def readinto(self, b: bytearray) -> int | None:  # type: ignore[override]
-        size = len(b)
-        remaining = self.limit - self._pos
-
-        if remaining <= 0:
-            self.on_exhausted()
-            return 0
-
-        if hasattr(self._stream, "readinto"):
-            # Use stream.readinto if it's available.
-            if size <= remaining:
-                # The size fits in the remaining limit, use the buffer directly.
-                try:
-                    out_size: int | None = self._stream.readinto(b)
-                except (OSError, ValueError) as e:
-                    self.on_disconnect(error=e)
-                    return 0
-            else:
-                # Use a temp buffer with the remaining limit as the size.
-                temp_b = bytearray(remaining)
-
-                try:
-                    out_size = self._stream.readinto(temp_b)
-                except (OSError, ValueError) as e:
-                    self.on_disconnect(error=e)
-                    return 0
-
-                if out_size:
-                    b[:out_size] = temp_b
-        else:
-            # WSGI requires that stream.read is available.
-            try:
-                data = self._stream.read(min(size, remaining))
-            except (OSError, ValueError) as e:
-                self.on_disconnect(error=e)
-                return 0
-
-            out_size = len(data)
-            b[:out_size] = data
-
-        if not out_size:
-            # Read zero bytes from the stream.
-            self.on_disconnect()
-            return 0
-
-        self._pos += out_size
-        return out_size
+        pass
 
     def readall(self) -> bytes:
-        if self.is_exhausted:
-            self.on_exhausted()
-            return b""
-
-        out = bytearray()
-
-        # The parent implementation uses "while True", which results in an extra read.
-        while not self.is_exhausted:
-            data = self.read(1024 * 64)
-
-            # Stream may return empty before a max limit is reached.
-            if not data:
-                break
-
-            out.extend(data)
-
-        return bytes(out)
+        pass
 
     def tell(self) -> int:
         """Return the current stream position.
@@ -606,4 +476,4 @@ class LimitedStream(io.RawIOBase):
         return self._pos
 
     def readable(self) -> bool:
-        return True
+        pass

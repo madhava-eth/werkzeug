@@ -167,7 +167,7 @@ class NumberConverter(BaseConverter):
 
     @property
     def signed_regex(self) -> str:
-        return f"-?{self.regex}"
+        pass
 
 
 class IntegerConverter(NumberConverter):

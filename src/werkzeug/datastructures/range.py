@@ -71,25 +71,13 @@ class Range:
         exactly one range and it is satisfiable it returns a ``(start, stop)``
         tuple, otherwise `None`.
         """
-        if self.units != "bytes" or length is None or len(self.ranges) != 1:
-            return None
-        start, end = self.ranges[0]
-        if end is None:
-            end = length
-            if start < 0:
-                start += length
-        if http.is_byte_range_valid(start, end, length):
-            return start, min(end, length)
-        return None
+        pass
 
     def make_content_range(self, length: int | None) -> ContentRange | None:
         """Creates a :class:`~werkzeug.datastructures.ContentRange` object
         from the current range and given content length.
         """
-        rng = self.range_for_length(length)
-        if rng is not None:
-            return ContentRange(self.units, rng[0], rng[1], length)
-        return None
+        pass
 
     def to_header(self) -> str:
         """Converts the object back into an HTTP header."""
@@ -105,10 +93,7 @@ class Range:
         """Converts the object into `Content-Range` HTTP header,
         based on given length
         """
-        range = self.range_for_length(length)
-        if range is not None:
-            return f"{self.units} {range[0]}-{range[1] - 1}/{length}"
-        return None
+        pass
 
     def __str__(self) -> str:
         return self.to_header()
@@ -175,19 +160,13 @@ class ContentRange:
         units: str | None = "bytes",
     ) -> None:
         """Simple method to update the ranges."""
-        assert http.is_byte_range_valid(start, stop, length), "Bad range provided"
-        self._units: str | None = units
-        self._start: int | None = start
-        self._stop: int | None = stop
-        self._length: int | None = length
-        if self.on_update is not None:
-            self.on_update(self)
+        pass
 
     def unset(self) -> None:
         """Sets the units to `None` which indicates that the header should
         no longer be used.
         """
-        self.set(None, None, units=None)
+        pass
 
     def to_header(self) -> str:
         if self._units is None:

@@ -61,13 +61,13 @@ class ImmutableListMixin:
         _immutable_error(self)
 
     def insert(self, pos: t.Any, value: t.Any) -> t.NoReturn:
-        _immutable_error(self)
+        pass
 
     def pop(self, index: t.Any = -1) -> t.NoReturn:
         _immutable_error(self)
 
     def reverse(self: t.Any) -> t.NoReturn:
-        _immutable_error(self)
+        pass
 
     def sort(self, key: t.Any = None, reverse: t.Any = False) -> t.NoReturn:
         _immutable_error(self)
@@ -98,15 +98,13 @@ class ImmutableDictMixin(t.Generic[K, V]):
     def fromkeys(
         cls, keys: cabc.Iterable[K], value: V | None = None
     ) -> ImmutableDictMixin[K, t.Any | None] | ImmutableDictMixin[K, V]:
-        instance = super().__new__(cls)
-        instance.__init__(zip(keys, repeat(value)))  # type: ignore[misc]
-        return instance
+        pass
 
     def __reduce_ex__(self, protocol: t.SupportsIndex) -> t.Any:
         return type(self), (dict(self),)  # type: ignore[call-overload]
 
     def _iter_hashitems(self) -> t.Iterable[t.Any]:
-        return self.items()  # type: ignore[attr-defined,no-any-return]
+        pass
 
     def __hash__(self) -> int:
         if self._hash_cache is not None:
@@ -127,7 +125,7 @@ class ImmutableDictMixin(t.Generic[K, V]):
         _immutable_error(self)
 
     def popitem(self) -> t.NoReturn:
-        _immutable_error(self)
+        pass
 
     def __setitem__(self, key: t.Any, value: t.Any) -> t.NoReturn:
         _immutable_error(self)
@@ -151,22 +149,22 @@ class ImmutableMultiDictMixin(ImmutableDictMixin[K, V]):
         return type(self), (list(self.items(multi=True)),)  # type: ignore[attr-defined]
 
     def _iter_hashitems(self) -> t.Iterable[t.Any]:
-        return self.items(multi=True)  # type: ignore[attr-defined,no-any-return]
+        pass
 
     def add(self, key: t.Any, value: t.Any) -> t.NoReturn:
         _immutable_error(self)
 
     def popitemlist(self) -> t.NoReturn:
-        _immutable_error(self)
+        pass
 
     def poplist(self, key: t.Any) -> t.NoReturn:
-        _immutable_error(self)
+        pass
 
     def setlist(self, key: t.Any, new_list: t.Any) -> t.NoReturn:
         _immutable_error(self)
 
     def setlistdefault(self, key: t.Any, default_list: t.Any = None) -> t.NoReturn:
-        _immutable_error(self)
+        pass
 
 
 class ImmutableHeadersMixin:
@@ -189,7 +187,7 @@ class ImmutableHeadersMixin:
         _immutable_error(self)
 
     def set(self, key: t.Any, value: t.Any, /, **kwargs: t.Any) -> t.NoReturn:
-        _immutable_error(self)
+        pass
 
     def setlist(self, key: t.Any, values: t.Any) -> t.NoReturn:
         _immutable_error(self)
@@ -198,7 +196,7 @@ class ImmutableHeadersMixin:
         _immutable_error(self)
 
     def add_header(self, key: t.Any, value: t.Any, /, **kwargs: t.Any) -> t.NoReturn:
-        _immutable_error(self)
+        pass
 
     def remove(self, key: t.Any) -> t.NoReturn:
         _immutable_error(self)
@@ -213,33 +211,23 @@ class ImmutableHeadersMixin:
         _immutable_error(self)
 
     def insert(self, pos: t.Any, value: t.Any) -> t.NoReturn:
-        _immutable_error(self)
+        pass
 
     def pop(self, key: t.Any = None, default: t.Any = _missing) -> t.NoReturn:
         _immutable_error(self)
 
     def popitem(self) -> t.NoReturn:
-        _immutable_error(self)
+        pass
 
     def setdefault(self, key: t.Any, default: t.Any) -> t.NoReturn:
         _immutable_error(self)
 
     def setlistdefault(self, key: t.Any, default: t.Any) -> t.NoReturn:
-        _immutable_error(self)
+        pass
 
 
 def _always_update(f: F) -> F:
-    def wrapper(
-        self: UpdateDictMixin[t.Any, t.Any], /, *args: t.Any, **kwargs: t.Any
-    ) -> t.Any:
-        rv = f(self, *args, **kwargs)
-
-        if self.on_update is not None:
-            self.on_update(self)
-
-        return rv
-
-    return update_wrapper(wrapper, f)  # type: ignore[return-value]
+    pass
 
 
 class UpdateDictMixin(dict[K, V]):
@@ -296,7 +284,7 @@ class UpdateDictMixin(dict[K, V]):
 
     @_always_update
     def popitem(self) -> tuple[K, V]:
-        return super().popitem()
+        pass
 
     @_always_update
     def update(  # type: ignore[override]

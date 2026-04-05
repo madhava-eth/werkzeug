@@ -17,10 +17,7 @@ def _codec_error_url_quote(e: UnicodeError) -> tuple[str, int]:
     """Used in :func:`uri_to_iri` after unquoting to re-quote any
     invalid bytes.
     """
-    # the docs state that UnicodeError does have these attributes,
-    # but mypy isn't picking them up
-    out = quote(e.object[e.start : e.end], safe="")  # type: ignore
-    return out, e.end  # type: ignore
+    pass
 
 
 codecs.register_error("werkzeug.url_quote", _codec_error_url_quote)
@@ -35,14 +32,7 @@ def _make_unquote_part(name: str, chars: str) -> t.Callable[[str], str]:
     pattern = re.compile(f"((?:%(?:{choices}))+)", re.I)
 
     def _unquote_partial(value: str) -> str:
-        parts = iter(pattern.split(value))
-        out = []
-
-        for part in parts:
-            out.append(unquote(part, "utf-8", "werkzeug.url_quote"))
-            out.append(next(parts, ""))
-
-        return "".join(out)
+        pass
 
     _unquote_partial.__name__ = f"_unquote_{name}"
     return _unquote_partial
@@ -135,34 +125,7 @@ def iri_to_uri(iri: str) -> str:
 
     .. versionadded:: 0.6
     """
-    parts = urlsplit(iri)
-    # safe = https://url.spec.whatwg.org/#url-path-segment-string
-    # as well as percent for things that are already quoted
-    path = quote(parts.path, safe="%!$&'()*+,/:;=@")
-    query = quote(parts.query, safe="%!$&'()*+,/:;=?@")
-    fragment = quote(parts.fragment, safe="%!#$&'()*+,/:;=?@")
-
-    if parts.hostname:
-        netloc = parts.hostname.encode("idna").decode("ascii")
-    else:
-        netloc = ""
-
-    if ":" in netloc:
-        netloc = f"[{netloc}]"
-
-    if parts.port:
-        netloc = f"{netloc}:{parts.port}"
-
-    if parts.username:
-        auth = quote(parts.username, safe="%!$&'()*+,;=")
-
-        if parts.password:
-            password = quote(parts.password, safe="%!$&'()*+,;=")
-            auth = f"{auth}:{password}"
-
-        netloc = f"{auth}@{netloc}"
-
-    return urlunsplit((parts.scheme, netloc, path, query, fragment))
+    pass
 
 
 # Python < 3.12

@@ -47,7 +47,7 @@ def default_stream_factory(
     filename: str | None,
     content_length: int | None = None,
 ) -> t.IO[bytes]:
-    return SpooledTemporaryFile(max_size=1024 * 500, mode="rb+")
+    pass
 
 
 def parse_form_data(
@@ -104,14 +104,7 @@ def parse_form_data(
        Added the ``max_form_memory_size``, ``max_content_length``, and ``cls``
        parameters.
     """
-    return FormDataParser(
-        stream_factory=stream_factory,
-        max_form_memory_size=max_form_memory_size,
-        max_content_length=max_content_length,
-        max_form_parts=max_form_parts,
-        silent=silent,
-        cls=cls,
-    ).parse_from_environ(environ)
+    pass
 
 
 class FormDataParser:
@@ -181,15 +174,7 @@ class FormDataParser:
         :param environ: the WSGI environment to be used for parsing.
         :return: A tuple in the form ``(stream, form, files)``.
         """
-        stream = get_input_stream(environ, max_content_length=self.max_content_length)
-        content_length = get_content_length(environ)
-        mimetype, options = parse_options_header(environ.get("CONTENT_TYPE"))
-        return self.parse(
-            stream,
-            content_length=content_length,
-            mimetype=mimetype,
-            options=options,
-        )
+        pass
 
     def parse(
         self,
@@ -237,20 +222,7 @@ class FormDataParser:
         content_length: int | None,
         options: dict[str, str],
     ) -> t_parse_result:
-        boundary = options.get("boundary", "").encode("ascii")
-
-        if not boundary:
-            raise ValueError("Missing boundary")
-
-        with MultiPartParser(
-            stream_factory=self.stream_factory,
-            max_form_memory_size=self.max_form_memory_size,
-            max_form_parts=self.max_form_parts,
-            cls=self.cls,
-        ) as parser:
-            form, files = parser.parse(stream, boundary, content_length)
-
-        return stream, form, files
+        pass
 
     def _parse_urlencoded(
         self,
@@ -259,19 +231,7 @@ class FormDataParser:
         content_length: int | None,
         options: dict[str, str],
     ) -> t_parse_result:
-        if (
-            self.max_form_memory_size is not None
-            and content_length is not None
-            and content_length > self.max_form_memory_size
-        ):
-            raise RequestEntityTooLarge()
-
-        items = parse_qsl(
-            stream.read().decode(),
-            keep_blank_values=True,
-            errors="werkzeug.url_quote",
-        )
-        return stream, self.cls(items), self.cls()
+        pass
 
 
 class MultiPartParser:

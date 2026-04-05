@@ -225,19 +225,7 @@ class Response(_SansIOResponse):
         :param environ: a WSGI environment object.
         :return: a response object.
         """
-        if not isinstance(response, Response):
-            if environ is None:
-                raise TypeError(
-                    "cannot convert WSGI application into response"
-                    " objects without an environ"
-                )
-
-            from ..test import run_wsgi_app
-
-            response = Response(*run_wsgi_app(response, environ))
-
-        response.__class__ = cls
-        return response
+        pass
 
     @classmethod
     def from_app(
@@ -255,9 +243,7 @@ class Response(_SansIOResponse):
         :param buffered: set to `True` to enforce buffering.
         :return: a response object.
         """
-        from ..test import run_wsgi_app
-
-        return cls(*run_wsgi_app(app, environ, buffered))
+        pass
 
     @t.overload
     def get_data(self, as_text: t.Literal[False] = False) -> bytes: ...
@@ -278,13 +264,7 @@ class Response(_SansIOResponse):
 
         .. versionadded:: 0.9
         """
-        self._ensure_sequence()
-        rv = b"".join(self.iter_encoded())
-
-        if as_text:
-            return rv.decode()
-
-        return rv
+        pass
 
     def set_data(self, value: bytes | str) -> None:
         """Sets a new string as response.  The value must be a string or
@@ -293,11 +273,7 @@ class Response(_SansIOResponse):
 
         .. versionadded:: 0.9
         """
-        if isinstance(value, str):
-            value = value.encode()
-        self.response = [value]
-        if self.automatically_set_content_length:
-            self.headers["Content-Length"] = str(len(value))
+        pass
 
     data = property(
         get_data,
@@ -307,11 +283,7 @@ class Response(_SansIOResponse):
 
     def calculate_content_length(self) -> int | None:
         """Returns the content length if available or `None` otherwise."""
-        try:
-            self._ensure_sequence()
-        except RuntimeError:
-            return None
-        return sum(len(x) for x in self.iter_encoded())
+        pass
 
     def _ensure_sequence(self, mutable: bool = False) -> None:
         """This method can be called by methods that need a sequence.  If
@@ -376,11 +348,7 @@ class Response(_SansIOResponse):
         This is useful for checking before applying some sort of post
         filtering that should not take place for streamed responses.
         """
-        try:
-            len(self.response)  # type: ignore
-        except (TypeError, AttributeError):
-            return True
-        return False
+        pass
 
     @property
     def is_sequence(self) -> bool:
@@ -390,7 +358,7 @@ class Response(_SansIOResponse):
 
         .. versionadded:: 0.6
         """
-        return isinstance(self.response, (tuple, list))
+        pass
 
     def close(self) -> None:
         """Close the wrapped response if possible.  You can also use the object
@@ -429,11 +397,7 @@ class Response(_SansIOResponse):
         .. versionchanged:: 0.6
             The ``Content-Length`` header is set.
         """
-        # Always freeze the encoded response body, ignore
-        # implicit_sequence_conversion and direct_passthrough.
-        self.response = list(self.iter_encoded())
-        self.headers["Content-Length"] = str(sum(map(len, self.response)))
-        self.add_etag()
+        pass
 
     def get_wsgi_headers(self, environ: WSGIEnvironment) -> Headers:
         """This is automatically called right before the response is started
@@ -459,63 +423,7 @@ class Response(_SansIOResponse):
         :return: returns a new :class:`~werkzeug.datastructures.Headers`
                  object.
         """
-        headers = Headers(self.headers)
-        location: str | None = None
-        content_location: str | None = None
-        content_length: str | int | None = None
-        status = self.status_code
-
-        # iterate over the headers to find all values in one go.  Because
-        # get_wsgi_headers is used each response that gives us a tiny
-        # speedup.
-        for key, value in headers:
-            ikey = key.lower()
-            if ikey == "location":
-                location = value
-            elif ikey == "content-location":
-                content_location = value
-            elif ikey == "content-length":
-                content_length = value
-
-        if location is not None:
-            location = iri_to_uri(location)
-
-            if self.autocorrect_location_header:
-                # Make the location header an absolute URL.
-                current_url = get_current_url(environ, strip_querystring=True)
-                current_url = iri_to_uri(current_url)
-                location = urljoin(current_url, location)
-
-            headers["Location"] = location
-
-        # make sure the content location is a URL
-        if content_location is not None:
-            headers["Content-Location"] = iri_to_uri(content_location)
-
-        if 100 <= status < 200 or status == 204:
-            # Per section 3.3.2 of RFC 7230, "a server MUST NOT send a
-            # Content-Length header field in any response with a status
-            # code of 1xx (Informational) or 204 (No Content)."
-            headers.remove("Content-Length")
-        elif status == 304:
-            remove_entity_headers(headers)
-
-        # if we can determine the content length automatically, we
-        # should try to do that.  But only if this does not involve
-        # flattening the iterator or encoding of strings in the
-        # response. We however should not do that if we have a 304
-        # response.
-        if (
-            self.automatically_set_content_length
-            and self.is_sequence
-            and content_length is None
-            and status not in (204, 304)
-            and not (100 <= status < 200)
-        ):
-            content_length = sum(len(x) for x in self.iter_encoded())
-            headers["Content-Length"] = str(content_length)
-
-        return headers
+        pass
 
     def get_app_iter(self, environ: WSGIEnvironment) -> t.Iterable[bytes]:
         """Returns the application iterator for the given environ.  Depending
@@ -531,18 +439,7 @@ class Response(_SansIOResponse):
         :param environ: the WSGI environment of the request.
         :return: a response iterable.
         """
-        status = self.status_code
-        if (
-            environ["REQUEST_METHOD"] == "HEAD"
-            or 100 <= status < 200
-            or status in (204, 304)
-        ):
-            iterable: t.Iterable[bytes] = ()
-        elif self.direct_passthrough:
-            return self.response  # type: ignore
-        else:
-            iterable = self.iter_encoded()
-        return ClosingIterator(iterable, self.close)
+        pass
 
     def get_wsgi_response(
         self, environ: WSGIEnvironment
@@ -559,9 +456,7 @@ class Response(_SansIOResponse):
         :param environ: the WSGI environment of the request.
         :return: an ``(app_iter, status, headers)`` tuple.
         """
-        headers = self.get_wsgi_headers(environ)
-        app_iter = self.get_app_iter(environ)
-        return app_iter, self.status, headers.to_wsgi_list()
+        pass
 
     def __call__(
         self, environ: WSGIEnvironment, start_response: StartResponse
@@ -590,7 +485,7 @@ class Response(_SansIOResponse):
 
         Calls :meth:`get_json` with default arguments.
         """
-        return self.get_json()
+        pass
 
     @t.overload
     def get_json(self, force: bool = ..., silent: t.Literal[False] = ...) -> t.Any: ...
@@ -611,45 +506,24 @@ class Response(_SansIOResponse):
         :param silent: Silence parsing errors and return ``None``
             instead.
         """
-        if not (force or self.is_json):
-            return None
-
-        data = self.get_data()
-
-        try:
-            return self.json_module.loads(data)
-        except ValueError:
-            if not silent:
-                raise
-
-            return None
+        pass
 
     # Stream
 
     @cached_property
     def stream(self) -> ResponseStream:
         """The response iterable as write-only stream."""
-        return ResponseStream(self)
+        pass
 
     def _wrap_range_response(self, start: int, length: int) -> None:
         """Wrap existing Response in case of Range Request context."""
-        if self.status_code == 206:
-            self.response = _RangeWrapper(self.response, start, length)  # type: ignore
+        pass
 
     def _is_range_request_processable(self, environ: WSGIEnvironment) -> bool:
         """Return ``True`` if `Range` header is present and if underlying
         resource is considered unchanged when compared with `If-Range` header.
         """
-        return (
-            "HTTP_IF_RANGE" not in environ
-            or not is_resource_modified(
-                environ,
-                self.headers.get("etag"),
-                None,
-                self.headers.get("last-modified"),
-                ignore_if_range=False,
-            )
-        ) and "HTTP_RANGE" in environ
+        pass
 
     def _process_range_request(
         self,
@@ -674,36 +548,7 @@ class Response(_SansIOResponse):
         .. versionchanged:: 2.0
             Returns ``False`` if the length is 0.
         """
-        from ..exceptions import RequestedRangeNotSatisfiable
-
-        if not accept_ranges:
-            return False
-
-        if accept_ranges is True:
-            accept_ranges = "bytes"
-
-        self.accept_ranges = accept_ranges
-
-        if not (complete_length and self._is_range_request_processable(environ)):
-            return False
-
-        parsed_range = parse_range_header(environ.get("HTTP_RANGE"))
-
-        if parsed_range is None:
-            raise RequestedRangeNotSatisfiable(complete_length)
-
-        range_tuple = parsed_range.range_for_length(complete_length)
-        content_range_header = parsed_range.to_content_range_header(complete_length)
-
-        if range_tuple is None or content_range_header is None:
-            raise RequestedRangeNotSatisfiable(complete_length)
-
-        content_length = range_tuple[1] - range_tuple[0]
-        self.content_length = content_length
-        self.content_range = content_range_header
-        self.status_code = 206
-        self._wrap_range_response(range_tuple[0], content_length)
-        return True
+        pass
 
     def make_conditional(
         self,
@@ -754,33 +599,7 @@ class Response(_SansIOResponse):
             Range processing is skipped if length is 0 instead of
             raising a 416 Range Not Satisfiable error.
         """
-        environ = _get_environ(request_or_environ)
-        if environ["REQUEST_METHOD"] in ("GET", "HEAD"):
-            # if the date is not in the headers, add it now.  We however
-            # will not override an already existing header.  Unfortunately
-            # this header will be overridden by many WSGI servers including
-            # wsgiref.
-            if "date" not in self.headers:
-                self.headers["Date"] = http_date()
-            is206 = self._process_range_request(environ, complete_length, accept_ranges)
-            if not is206 and not is_resource_modified(
-                environ,
-                self.headers.get("etag"),
-                None,
-                self.headers.get("last-modified"),
-            ):
-                if parse_etags(environ.get("HTTP_IF_MATCH")):
-                    self.status_code = 412
-                else:
-                    self.status_code = 304
-            if (
-                self.automatically_set_content_length
-                and "content-length" not in self.headers
-            ):
-                length = self.calculate_content_length()
-                if length is not None:
-                    self.headers["Content-Length"] = str(length)
-        return self
+        pass
 
     def add_etag(self, overwrite: bool = False, weak: bool = False) -> None:
         """Add an etag for the current response if there is none yet.
@@ -789,8 +608,7 @@ class Response(_SansIOResponse):
             SHA-1 is used to generate the value. MD5 may not be
             available in some environments.
         """
-        if overwrite or "etag" not in self.headers:
-            self.set_etag(generate_etag(self.get_data()), weak)
+        pass
 
 
 class ResponseStream:
@@ -814,8 +632,7 @@ class ResponseStream:
         return len(value)
 
     def writelines(self, seq: t.Iterable[bytes]) -> None:
-        for item in seq:
-            self.write(item)
+        pass
 
     def close(self) -> None:
         self.closed = True
@@ -835,4 +652,4 @@ class ResponseStream:
 
     @property
     def encoding(self) -> str:
-        return "utf-8"
+        pass

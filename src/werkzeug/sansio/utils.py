@@ -212,13 +212,4 @@ def get_content_length(
 
     .. versionadded:: 2.2
     """
-    if (
-        http_transfer_encoding is not None
-        and "chunked" in parse_set_header(http_transfer_encoding)
-    ) or http_content_length is None:
-        return None
-
-    try:
-        return max(0, _plain_int(http_content_length))
-    except ValueError:
-        return 0
+    pass

@@ -152,10 +152,7 @@ def encode_multipart(
     .. versionchanged:: 3.0
         The ``charset`` parameter was removed.
     """
-    stream, length, boundary = stream_encode_multipart(
-        values, use_tempfile=False, boundary=boundary
-    )
-    return boundary, stream.read()
+    pass
 
 
 def _iter_data(data: t.Mapping[str, t.Any]) -> t.Iterator[tuple[str, t.Any]]:
@@ -414,10 +411,7 @@ class EnvironBuilder:
         value: (t.IO[bytes] | tuple[t.IO[bytes], str] | tuple[t.IO[bytes], str, str]),
     ) -> None:
         """Called in the EnvironBuilder to add files from the data dict."""
-        if isinstance(value, tuple):
-            self.files.add_file(key, *value)
-        else:
-            self.files.add_file(key, value)
+        pass
 
     @staticmethod
     def _make_base_url(scheme: str, host: str, script_root: str) -> str:
@@ -428,21 +422,11 @@ class EnvironBuilder:
         """The base URL is used to extract the URL scheme, host name,
         port, and root path.
         """
-        return self._make_base_url(self.url_scheme, self.host, self.script_root)
+        pass
 
     @base_url.setter
     def base_url(self, value: str | None) -> None:
-        if value is None:
-            scheme = "http"
-            netloc = "localhost"
-            script_root = ""
-        else:
-            scheme, netloc, script_root, qs, anchor = urlsplit(value)
-            if qs or anchor:
-                raise ValueError("base url must not contain a query string or fragment")
-        self.script_root = script_root.rstrip("/")
-        self.host = netloc
-        self.url_scheme = scheme
+        pass
 
     @property
     def content_type(self) -> str | None:
@@ -450,21 +434,11 @@ class EnvironBuilder:
         the :attr:`headers`.  Do not set if you set :attr:`files` or
         :attr:`form` for auto detection.
         """
-        ct = self.headers.get("Content-Type")
-        if ct is None and not self._input_stream:
-            if self._files:
-                return "multipart/form-data"
-            if self._form:
-                return "application/x-www-form-urlencoded"
-            return None
-        return ct
+        pass
 
     @content_type.setter
     def content_type(self, value: str | None) -> None:
-        if value is None:
-            self.headers.pop("Content-Type", None)
-        else:
-            self.headers["Content-Type"] = value
+        pass
 
     @property
     def mimetype(self) -> str | None:
@@ -472,12 +446,11 @@ class EnvironBuilder:
 
         .. versionadded:: 0.14
         """
-        ct = self.content_type
-        return ct.split(";")[0].strip() if ct else None
+        pass
 
     @mimetype.setter
     def mimetype(self, value: str) -> None:
-        self.content_type = get_content_type(value, "utf-8")
+        pass
 
     @property
     def mimetype_params(self) -> t.Mapping[str, str]:
@@ -487,12 +460,7 @@ class EnvironBuilder:
 
         .. versionadded:: 0.14
         """
-
-        def on_update(d: CallbackDict[str, str]) -> None:
-            self.headers["Content-Type"] = dump_options_header(self.mimetype, d)
-
-        d = parse_options_header(self.headers.get("content-type", ""))[1]
-        return CallbackDict(d, on_update)
+        pass
 
     @property
     def content_length(self) -> int | None:
@@ -500,14 +468,11 @@ class EnvironBuilder:
         :attr:`headers`.  Do not set if you set :attr:`files` or
         :attr:`form` for auto detection.
         """
-        return self.headers.get("Content-Length", type=int)
+        pass
 
     @content_length.setter
     def content_length(self, value: int | None) -> None:
-        if value is None:
-            self.headers.pop("Content-Length", None)
-        else:
-            self.headers["Content-Length"] = str(value)
+        pass
 
     @property
     def form(self) -> MultiDict[str, str]:
@@ -521,15 +486,11 @@ class EnvironBuilder:
         Cannot be accessed if :attr:`input_stream` is set. Setting this will
         unset :attr:`input_stream`.
         """
-        if self.input_stream is not None:
-            raise AttributeError("Not available when 'input_stream' is set.")
-
-        return self._form
+        pass
 
     @form.setter
     def form(self, value: MultiDict[str, str]) -> None:
-        self._input_stream = None
-        self._form = value
+        pass
 
     @property
     def files(self) -> FileMultiDict:
@@ -553,15 +514,11 @@ class EnvironBuilder:
         Setting this will _not_ close files in the previous dict, call
         :meth:`.FileMultiDict.close` first if that's needed.
         """
-        if self.input_stream is not None:
-            raise AttributeError("Not available when 'input_stream' is set.")
-
-        return self._files
+        pass
 
     @files.setter
     def files(self, value: FileMultiDict) -> None:
-        self._input_stream = None
-        self._files = value
+        pass
 
     @property
     def input_stream(self) -> t.IO[bytes] | None:
@@ -578,13 +535,11 @@ class EnvironBuilder:
         .. versionchanged:: 3.2
             Any values in :attr:`files` are closed first when setting this.
         """
-        return self._input_stream
+        pass
 
     @input_stream.setter
     def input_stream(self, value: t.IO[bytes] | None) -> None:
-        self._form.clear()
-        self._files.clear()
-        self._input_stream = value
+        pass
 
     @property
     def query_string(self) -> str:
@@ -594,18 +549,11 @@ class EnvironBuilder:
         :attr:`args` is set, this will be the encoded value of that. If neither
         is set, this is the empty string.
         """
-        if self._query_string is None:
-            if self._args is not None:
-                return _urlencode(self._args)
-
-            return ""
-
-        return self._query_string
+        pass
 
     @query_string.setter
     def query_string(self, value: str | None) -> None:
-        self._args.clear()
-        self._query_string = value
+        pass
 
     @property
     def args(self) -> MultiDict[str, str]:
@@ -616,35 +564,21 @@ class EnvironBuilder:
 
         Setting this will unset :attr:`query_string`.
         """
-        if self._query_string is not None:
-            raise AttributeError("Not available when 'query_string' is set.")
-
-        return self._args
+        pass
 
     @args.setter
     def args(self, value: MultiDict[str, str]) -> None:
-        self._query_string = None
-        self._args = value
+        pass
 
     @property
     def server_name(self) -> str:
         """The server name (read-only, use :attr:`host` to set)"""
-        return self.host.split(":", 1)[0]
+        pass
 
     @property
     def server_port(self) -> int:
         """The server port as integer (read-only, use :attr:`host` to set)"""
-        pieces = self.host.split(":", 1)
-
-        if len(pieces) == 2:
-            try:
-                return int(pieces[1])
-            except ValueError:
-                pass
-
-        if self.url_scheme == "https":
-            return 443
-        return 80
+        pass
 
     def __del__(self) -> None:
         self.close()
@@ -841,12 +775,7 @@ class Client:
 
         .. versionadded:: 2.3
         """
-        if self._cookies is None:
-            raise TypeError(
-                "Cookies are disabled. Create a client with 'use_cookies=True'."
-            )
-
-        return self._cookies.get((domain, path, key))
+        pass
 
     def set_cookie(
         self,
@@ -888,20 +817,7 @@ class Client:
         .. versionchanged:: 2.3
             The ``domain`` parameter defaults to ``localhost``.
         """
-        if self._cookies is None:
-            raise TypeError(
-                "Cookies are disabled. Create a client with 'use_cookies=True'."
-            )
-
-        cookie = Cookie._from_response_header(
-            domain, "/", dump_cookie(key, value, domain=domain, path=path, **kwargs)
-        )
-        cookie.origin_only = origin_only
-
-        if cookie._should_delete:
-            self._cookies.pop(cookie._storage_key, None)
-        else:
-            self._cookies[cookie._storage_key] = cookie
+        pass
 
     def delete_cookie(
         self,
@@ -927,12 +843,7 @@ class Client:
         .. versionchanged:: 2.3
             The ``domain`` parameter defaults to ``localhost``.
         """
-        if self._cookies is None:
-            raise TypeError(
-                "Cookies are disabled. Create a client with 'use_cookies=True'."
-            )
-
-        self._cookies.pop((domain, path, key), None)
+        pass
 
     def _add_cookies_to_wsgi(self, environ: WSGIEnvironment) -> None:
         """If cookies are enabled, set the ``Cookie`` header in the environ to the
@@ -1097,58 +1008,7 @@ class Client:
         .. versionchanged:: 0.5
             Added the ``follow_redirects`` parameter.
         """
-        request: Request | None = None
-
-        if not kwargs and len(args) == 1:
-            arg = args[0]
-
-            if isinstance(arg, EnvironBuilder):
-                request = arg.get_request()
-            elif isinstance(arg, dict):
-                with EnvironBuilder.from_environ(arg) as builder:
-                    request = builder.get_request()
-            elif isinstance(arg, Request):
-                request = arg
-
-        if request is None:
-            with EnvironBuilder(*args, **kwargs) as builder:
-                request = builder.get_request()
-
-        response_parts = self.run_wsgi_app(request.environ, buffered=buffered)
-        response = self.response_wrapper(*response_parts, request=request)
-
-        redirects = set()
-        history: list[TestResponse] = []
-
-        if not follow_redirects:
-            return response
-
-        while response.status_code in {301, 302, 303, 307, 308}:
-            # Exhaust intermediate response bodies to ensure middleware
-            # that returns an iterator runs any cleanup code.
-            if not buffered:
-                response.make_sequence()
-                response.close()
-
-            new_redirect_entry = (response.location, response.status_code)
-
-            if new_redirect_entry in redirects:
-                raise ClientRedirectError(
-                    f"Loop detected: A {response.status_code} redirect"
-                    f" to {response.location} was already made."
-                )
-
-            redirects.add(new_redirect_entry)
-            response.history = tuple(history)
-            history.append(response)
-            response = self.resolve_redirect(response, buffered=buffered)
-        else:
-            # This is the final request after redirects.
-            response.history = tuple(history)
-            # Close the input stream when closing the response, in case
-            # the input is an open temporary file.
-            response.call_on_close(request.input_stream.close)
-            return response
+        pass
 
     def get(self, *args: t.Any, **kw: t.Any) -> TestResponse:
         """Call :meth:`open` with ``method`` set to ``GET``."""
@@ -1157,38 +1017,31 @@ class Client:
 
     def post(self, *args: t.Any, **kw: t.Any) -> TestResponse:
         """Call :meth:`open` with ``method`` set to ``POST``."""
-        kw["method"] = "POST"
-        return self.open(*args, **kw)
+        pass
 
     def put(self, *args: t.Any, **kw: t.Any) -> TestResponse:
         """Call :meth:`open` with ``method`` set to ``PUT``."""
-        kw["method"] = "PUT"
-        return self.open(*args, **kw)
+        pass
 
     def delete(self, *args: t.Any, **kw: t.Any) -> TestResponse:
         """Call :meth:`open` with ``method`` set to ``DELETE``."""
-        kw["method"] = "DELETE"
-        return self.open(*args, **kw)
+        pass
 
     def patch(self, *args: t.Any, **kw: t.Any) -> TestResponse:
         """Call :meth:`open` with ``method`` set to ``PATCH``."""
-        kw["method"] = "PATCH"
-        return self.open(*args, **kw)
+        pass
 
     def options(self, *args: t.Any, **kw: t.Any) -> TestResponse:
         """Call :meth:`open` with ``method`` set to ``OPTIONS``."""
-        kw["method"] = "OPTIONS"
-        return self.open(*args, **kw)
+        pass
 
     def head(self, *args: t.Any, **kw: t.Any) -> TestResponse:
         """Call :meth:`open` with ``method`` set to ``HEAD``."""
-        kw["method"] = "HEAD"
-        return self.open(*args, **kw)
+        pass
 
     def trace(self, *args: t.Any, **kw: t.Any) -> TestResponse:
         """Call :meth:`open` with ``method`` set to ``TRACE``."""
-        kw["method"] = "TRACE"
-        return self.open(*args, **kw)
+        pass
 
     def __repr__(self) -> str:
         return f"<{type(self).__name__} {self.application!r}>"
@@ -1240,16 +1093,7 @@ def run_wsgi_app(
     buffer: list[bytes] = []
 
     def start_response(status, headers, exc_info=None):  # type: ignore
-        nonlocal response
-
-        if exc_info:
-            try:
-                raise exc_info[1].with_traceback(exc_info[2])
-            finally:
-                exc_info = None
-
-        response = (status, headers)
-        return buffer.append
+        pass
 
     app_rv = app(environ, start_response)
     close_func = getattr(app_rv, "close", None)
@@ -1345,7 +1189,7 @@ class TestResponse(Response):
 
         .. versionadded:: 2.1
         """
-        return self.get_data(as_text=True)
+        pass
 
 
 @dataclasses.dataclass
@@ -1445,10 +1289,8 @@ class Cookie:
 
     @property
     def _storage_key(self) -> tuple[str, str, str]:
-        return self.domain, self.path, self.decoded_key
+        pass
 
     @property
     def _should_delete(self) -> bool:
-        return self.max_age == 0 or (
-            self.expires is not None and self.expires.timestamp() == 0
-        )
+        pass
